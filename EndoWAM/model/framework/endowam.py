@@ -3,10 +3,10 @@
 import torch
 from torch import nn
 
-from .action import ActionExpert, action_loss
-from .config import FULL
-from .cosmos import Cosmos
-from .grounding import GroundingHead
+from EndoWAM.config import FULL
+from EndoWAM.model.modules.action_model.action_expert import ActionExpert, action_loss
+from EndoWAM.model.modules.grounding_model.grounding_dit import GroundingHead
+from EndoWAM.model.modules.world_model.cosmos import Cosmos
 
 
 class EndoWAM(nn.Module):

@@ -8,7 +8,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .config import FULL
+from EndoWAM.config import FULL
 
 
 def flow_time(batch, device):

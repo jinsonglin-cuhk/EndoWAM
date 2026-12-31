@@ -7,13 +7,14 @@ import pytest
 import torch
 from torch import nn
 
-from EndoWAM.action import ActionExpert, action_loss
-from EndoWAM.checkpoint import load_policy, save
 from EndoWAM.config import FULL
-from EndoWAM.cosmos import Cosmos
-from EndoWAM.data import EndoMotion, indices, partitions
-from EndoWAM.grounding import GroundingHead
-from EndoWAM.train import lr
+from EndoWAM.dataloader.endomotion import EndoMotion, indices
+from EndoWAM.dataloader.manifest import partitions
+from EndoWAM.model.modules.action_model.action_expert import ActionExpert, action_loss
+from EndoWAM.model.modules.grounding_model.grounding_dit import GroundingHead
+from EndoWAM.model.modules.world_model.cosmos import Cosmos
+from EndoWAM.training.train_endowam import lr
+from EndoWAM.training.trainer_utils.checkpoint import load_policy, save
 
 
 def test_full_config():
@@ -35,8 +36,7 @@ def test_dataset(tmp_path, monkeypatch):
     d = tmp_path
     splits = ("train", "val", "test")
     manifest = [
-        {"procedure": "ercp", "raw_episode_id": i, "split": split}
-        for i, split in enumerate(splits)
+        {"procedure": "ercp", "raw_episode_id": i, "split": split} for i, split in enumerate(splits)
     ]
     episodes = [{"raw_episode_id": i, "episode_index": i, "length": 24} for i in range(3)]
 
@@ -46,7 +46,7 @@ def test_dataset(tmp_path, monkeypatch):
         assert path.name == "episodes.jsonl"
         return episodes if path.parents[1].name == "rot000" else episodes[:1]
 
-    monkeypatch.setattr("EndoWAM.data.rows", read_rows)
+    monkeypatch.setattr("EndoWAM.dataloader.manifest.rows", read_rows)
     with pytest.raises(ValueError, match="413"):
         EndoMotion(d, "train")
     train = EndoMotion(d, "train", paper=False)
@@ -57,8 +57,13 @@ def test_dataset(tmp_path, monkeypatch):
     actions = torch.zeros(24, 3, dtype=torch.long)
     boxes = dict.fromkeys((2, 4, 8, 10, 12, 14, 23), (8, 8, 4, 4, 0))
     frame = np.ones((16, 16, 3), dtype=np.uint8)
-    monkeypatch.setattr("EndoWAM.data.annotations", lambda *_: (actions, ["Navigate"] * 24, boxes))
-    monkeypatch.setattr("EndoWAM.data.read_rgb", lambda path, ids: [frame] * len(ids))
+    monkeypatch.setattr(
+        "EndoWAM.dataloader.endomotion.annotations", lambda *_: (actions, ["Navigate"] * 24)
+    )
+    monkeypatch.setattr("EndoWAM.dataloader.endomotion.tracks", lambda *_: boxes)
+    monkeypatch.setattr(
+        "EndoWAM.dataloader.endomotion.read_rgb", lambda path, ids: [frame] * len(ids)
+    )
     batch = train[0]
     assert batch["video"].shape == (8, 3, 224, 224)
     assert batch["crops"].shape == (7, 3, 64, 64)
@@ -160,7 +165,7 @@ def test_video_flow_uses_clean_condition_and_all_future_frames():
 
 
 def test_full_counts_and_cross_split_rejection(tmp_path):
-    from EndoWAM.data import PROCEDURES
+    from EndoWAM.dataloader.manifest import PROCEDURES
 
     rows = []
     for procedure, n in PROCEDURES.items():

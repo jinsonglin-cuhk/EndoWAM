@@ -43,7 +43,7 @@ class DecoderBlock(nn.Module):
 class ActionExpert(nn.Module):
     def __init__(self, context=2048, width=768, heads=12, layers=6, mlp=2560):
         super().__init__()
-        from .config import FULL
+        from EndoWAM.config import FULL
 
         self.queries = nn.Parameter(torch.randn(FULL.horizon, width) * 0.02)
         self.blocks = nn.ModuleList(

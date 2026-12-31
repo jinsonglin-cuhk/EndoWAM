@@ -62,27 +62,44 @@ export BASE_VLM="$PWD/checkpoints/Cosmos-Predict2.5-2B"
 hf download nvidia/Cosmos-Predict2.5-2B --revision diffusers/base/post-trained --local-dir "$BASE_VLM"
 ```
 
-## Train Full EndoWAM
-
-Prepare the [annotated episodes and split manifest](docs/dataset.md). The public EndoMotion dataset contains the original views and action labels. Full training also requires target tracks and rotated views with corresponding labels. See the [training recipe](docs/method.md#training-recipe) for hardware requirements and settings.
-
-```bash
-python -m pip install 'deepspeed==0.18.4'
-bash scripts/train.sh --backbone "$BASE_VLM" --data data/EndoMotion --output outputs/full
-```
-
 ## Evaluate offline
 
+Use a trained EndoWAM adapter and the same Cosmos checkpoint used for training. The loader downloads the requested episodes from [EndoMotion](https://huggingface.co/datasets/BelieverLin22/endowam_pseudo_z60) on demand. Offline action evaluation needs no target tracks.
+
 ```bash
-python -m EndoWAM.inference --backbone "$BASE_VLM" --checkpoint outputs/full/final.safetensors \
-    --data data/EndoMotion --split test
+python -m deployment.inference --backbone "$BASE_VLM" --checkpoint outputs/full/final.safetensors \
+    --data hf://datasets/BelieverLin22/endowam_pseudo_z60 --split test
 ```
+
+For a local copy, pass the directory containing `splits.csv` to `--data`. See [dataset access and splits](docs/dataset.md) for a CPU-only loader example and the distinction between the public and experimental splits.
 
 The diagnostic reports masked per-axis and aggregate action accuracy. Use `--stride` or `--limit` to check a subset. Table 1 of the manuscript reports a different endpoint, navigation success in 96 independent closed-loop phantom trials. Reproducing that endpoint requires the physical evaluation setup.
 
 | Manuscript result | Ureteroscopy | Esophagoscopy | ERCP | Overall |
 |---|---:|---:|---:|---:|
 | Full EndoWAM | 90.6% | 56.3% | 93.8% | 80.2% |
+
+## Train Full EndoWAM
+
+Prepare the [annotated training directory](docs/dataset.md#annotated-training-directory) and follow the [training recipe](docs/method.md#training-recipe). Full training requires target tracks and rotated views with aligned action labels. The public dataset provides original views and discrete actions only.
+
+```bash
+python -m pip install 'deepspeed==0.18.4'
+bash scripts/train.sh --backbone "$BASE_VLM" --data data/EndoMotion --output outputs/full
+```
+
+## Code layout
+
+The repository follows [StarVLA](https://github.com/starVLA/starVLA)'s modular layout.
+
+| Directory | Contents |
+|---|---|
+| [EndoWAM/config/training](EndoWAM/config/training) | Training and model settings |
+| [EndoWAM/dataloader](EndoWAM/dataloader) | EndoMotion manifests, video decoding and sampling |
+| [EndoWAM/model/framework](EndoWAM/model/framework) | EndoWAM model and joint objective |
+| [EndoWAM/model/modules](EndoWAM/model/modules) | Video backbone, action expert and grounding head |
+| [EndoWAM/training](EndoWAM/training) | Trainer and checkpoint utilities |
+| [deployment](deployment) | Image inference and offline evaluation |
 
 ## Acknowledgements
 

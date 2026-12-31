@@ -4,14 +4,14 @@ This release implements the Full method from Sections 3.1–3.3 and Appendices A
 
 | Paper reference | Implementation |
 |---|---|
-| Eq. 3 and Table 7 | [Cosmos.features](../EndoWAM/cosmos.py) captures zero-based block 17 using the current latent, prompt and independent Gaussian future noise. The time labels are 0.0001 for the current frame and 200/201 for the future slots. |
+| Eq. 3 and Table 7 | [Cosmos.features](../EndoWAM/model/modules/world_model/cosmos.py) captures zero-based block 17 using the current latent, prompt and independent Gaussian future noise. The time labels are 0.0001 for the current frame and 200/201 for the future slots. |
 | Eq. 4 and Eq. 10 | The second pass uses the same transformer. Flow time is drawn independently from a 95% logit-normal and 5% uniform [0.98, 1] mixture. The target is noise minus the clean future latent. |
-| Eq. 5 | [Action expert](../EndoWAM/action.py) uses 16 learned queries, six 768-wide blocks with 12 heads, bidirectional self-attention, cross-attention and uniformly weighted ternary cross-entropy over valid components. |
-| Eq. 6 | [Grounding DiT](../EndoWAM/grounding.py) uses three 1024-wide AdaLN-Zero blocks, 16 heads, fixed time/height/width sinusoids, 1,000 cosine steps and four independent noise draws per example. Only valid crop targets enter the loss. An all-missing batch contributes zero. |
-| Eq. 7 | [Joint training](../EndoWAM/model.py) sums the three losses with unit weights. Both heads retain gradients to the first pass. The inference constructor omits the grounding head. |
+| Eq. 5 | [Action expert](../EndoWAM/model/modules/action_model/action_expert.py) uses 16 learned queries, six 768-wide blocks with 12 heads, bidirectional self-attention, cross-attention and uniformly weighted ternary cross-entropy over valid components. |
+| Eq. 6 | [Grounding DiT](../EndoWAM/model/modules/grounding_model/grounding_dit.py) uses three 1024-wide AdaLN-Zero blocks, 16 heads, fixed time/height/width sinusoids, 1,000 cosine steps and four independent noise draws per example. Only valid crop targets enter the loss. An all-missing batch contributes zero. |
+| Eq. 7 | [Joint training](../EndoWAM/model/framework/endowam.py) sums the three losses with unit weights. Both heads retain gradients to the first pass. The inference constructor omits the grounding head. |
 | Appendix A | One image and instruction yield 16 triples. The paper uses the first eight before replanning. The CLI only returns predictions. |
 | Appendices B–C | [EndoMotion](dataset.md) keeps views together and samples frames 0, 2, 4, 6, 8, 10, 12 and 14. The last seven supply ordered grounding targets. |
-| Table 8 | [Configuration](../EndoWAM/config.py) and [training](../EndoWAM/train.py) define the optimizer and update budget. |
+| Table 8 | [Configuration](../EndoWAM/config/training/endowam.py) and [training](../EndoWAM/training/train_endowam.py) define the optimizer and update budget. |
 
 ## Training recipe
 

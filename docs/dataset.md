@@ -1,8 +1,32 @@
 # EndoMotion input format
 
-The loader consumes **already annotated and augmented** 30 fps episodes. The paper describes a detector and causal Kalman tracks, transformed oriented boxes and regenerated discrete labels. Supply those artifacts for each view. Applying an image rotation to unchanged action labels would change the task.
+## Public dataset
 
-## Partition before augmentation
+The loader accepts the [Hugging Face dataset](https://huggingface.co/datasets/BelieverLin22/endowam_pseudo_z60) directly. This example reads a sample on CPU without model weights.
+
+```python
+from EndoWAM.dataloader import EndoMotion
+
+data = EndoMotion("hf://datasets/BelieverLin22/endowam_pseudo_z60", "validation")
+sample = data[0]
+print(len(data), sample["instruction"], sample["actions"].shape)
+```
+
+The loader reads `splits.csv` first and downloads each episode's MP4, Parquet and task metadata when accessed. The Hub cache keeps subsequent reads on the same dataset revision. The bare repo ID `BelieverLin22/endowam_pseudo_z60` also works. To use a local copy, keep the downloaded directory structure intact.
+
+```bash
+hf download BelieverLin22/endowam_pseudo_z60 --repo-type dataset --local-dir data/EndoMotion-public
+```
+
+Pass `data/EndoMotion-public` to the loader or the evaluation command. No conversion, rotation folders or OBB files are required. The loader accepts `train`, `validation` (alias `val`) and `test`. The release reproduces the paper's split counts, but individual episode assignments may differ. The CSV uses `raw_episode_id` for original recording identity and `episode_index` for local filenames.
+
+Each sample contains `video`, `instruction`, `actions` and `valid`. The training split returns a clip for each anchor. Evaluation reads only the current image and uses the anchor's task instruction, which can change by phase. The paper's closed-loop protocol uses fixed procedure instructions. Neither validation nor test reads target tracks, even in the annotated layout.
+
+## Annotated training directory
+
+The public release lacks the target tracks and rotated views used by Full EndoWAM. The trainer checks the layout before loading the model. For Full training, supply **already annotated and augmented** 30 fps episodes. Regenerate the action labels from the transformed tracks for each view. Only annotated training samples include `crops` and `tracked`.
+
+### Partition before augmentation
 
 Create `splits.jsonl` at the data root. Each line assigns one original episode. For example, three lines from a hypothetical manifest might look like this.
 
@@ -14,7 +38,7 @@ Create `splits.jsonl` at the data root. Each line assigns one original episode. 
 
 Each pair of procedure and original ID must appear exactly once. Full training checks for 151 ureter, 163 esophagus and 201 ERCP episodes with 413/51/51 train/val/test assignments. These counts alone cannot verify the identities of the paper split. The authors' original split file is required for a matched run.
 
-## Files for each rotation
+### Files for each rotation
 
 ```text
 data/
@@ -36,8 +60,8 @@ Repeat the structure for the three procedures. Training reads all eight views fr
 | tasks.jsonl | One object per instruction with `task_index` and string `task`. |
 | Parquet | Ordered zero-based `frame_index`, `task_index` and three-component `action` in {-1, 0, 1}. The axes are bending I, bending II and insertion/retraction. |
 | MP4 | Constant 30 fps with one image per Parquet row, indexed by source frame. |
-| Tracks | CSV without header. Each line contains `frame_index,id,cx,cy,width,height,angle_degrees` in native pixels. Angle follows the width axis in image coordinates. Omit frames without a valid track. |
+| Tracks (training only) | CSV without header. Each line contains `frame_index,id,cx,cy,width,height,angle_degrees` in native pixels. Angle follows the width axis in image coordinates. Omit frames without a valid track. |
 
 For multiple boxes the reader uses the largest by area. It clips the enclosing rectangle to the frame and resizes the crop to 64 × 64. Empty crops have a false mask. The full RGB observation is resized to 224 × 224. Video and crop offsets clamp to the last source frame. The action window starts at the anchor, with steps past the end masked out. Instructions come from the anchor frame.
 
-Each training epoch shuffles frame anchors without replacement and drops incomplete distributed batches. See [the dataset loader](../EndoWAM/data.py) for the sampling and validation logic.
+Each training epoch shuffles frame anchors without replacement and drops incomplete distributed batches. See [the dataset loader](../EndoWAM/dataloader/endomotion.py) for the sampling and validation logic.

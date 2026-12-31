@@ -17,3 +17,64 @@ authors:
   - {given-names: Zhiyong, family-names: Xiong}
   - {given-names: Huxin, family-names: Gao}
   - {given-names: Hongliang, family-names: Ren}
+repository-code: "https://github.com/jinsonglin-cuhk/EndoWAM"
+references:
+  - type: article
+    title: "DiT4DiT: Jointly Modeling Video Dynamics and Actions for Generalizable Robot Control"
+    authors:
+      - {given-names: Teli, family-names: Ma}
+      - {given-names: Jia, family-names: Zheng}
+      - {given-names: Zifan, family-names: Wang}
+      - {given-names: Chunli, family-names: Jiang}
+      - {given-names: Andy, family-names: Cui}
+      - {given-names: Junwei, family-names: Liang}
+      - {given-names: Shuo, family-names: Yang}
+    year: 2026
+    journal: "arXiv preprint arXiv:2603.10448"
+    url: "https://arxiv.org/abs/2603.10448"
+    repository-code: "https://github.com/Mondo-Robotics/DiT4DiT"
+  - type: article
+    title: "StarVLA: A Lego-like Codebase for Vision-Language-Action Model Developing"
+    authors:
+      - name: StarVLA Community
+    year: 2026
+    journal: "arXiv preprint arXiv:2604.05014"
+    url: "https://arxiv.org/abs/2604.05014"
+    repository-code: "https://github.com/starVLA/starVLA"
+  - type: article
+    title: "ReconVLA: Reconstructive Vision-Language-Action Model as Effective Robot Perceiver"
+    authors:
+      - {given-names: Wenxuan, family-names: Song}
+      - {given-names: Ziyang, family-names: Zhou}
+      - {given-names: Han, family-names: Zhao}
+      - {given-names: Jiayi, family-names: Chen}
+      - {given-names: Pengxiang, family-names: Ding}
+      - {given-names: Haodong, family-names: Yan}
+      - {given-names: Yuxin, family-names: Huang}
+      - {given-names: Feilong, family-names: Tang}
+      - {given-names: Donglin, family-names: Wang}
+      - {given-names: Haoang, family-names: Li}
+    year: 2025
+    journal: "arXiv preprint arXiv:2508.10333"
+    url: "https://arxiv.org/abs/2508.10333"
+    repository-code: "https://github.com/OpenHelix-Team/ReconVLA"
+  - type: software
+    title: Cosmos-Predict2.5
+    authors:
+      - name: NVIDIA
+    repository-code: "https://github.com/nvidia-cosmos/cosmos-predict2.5"
+  - type: software
+    title: LeRobot
+    authors:
+      - name: Hugging Face
+    repository-code: "https://github.com/huggingface/lerobot"
+  - type: software
+    title: Isaac GR00T
+    authors:
+      - name: NVIDIA
+    repository-code: "https://github.com/NVIDIA/Isaac-GR00T"
+  - type: software
+    title: RoboCasa
+    authors:
+      - name: RoboCasa Team
+    repository-code: "https://github.com/robocasa/robocasa"

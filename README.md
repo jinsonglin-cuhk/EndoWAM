@@ -2,7 +2,7 @@
 
 **A Grounded World-Action Model for Generalizable Endoscopic Navigation**
 
-[Method and training recipe](docs/method.md) · [Dataset format](docs/dataset.md) · [Citation](CITATION.cff) · [Notices](THIRD_PARTY_NOTICES.md)
+[Method and training recipe](docs/method.md) · [Dataset format](docs/dataset.md) · [Acknowledgements](#acknowledgements) · [Citation](CITATION.cff) · [Notices](THIRD_PARTY_NOTICES.md)
 
 EndoWAM predicts a 16-step sequence of discrete actions from one RGB image and a language instruction. During training, an auxiliary diffusion transformer learns to reconstruct future target regions. At inference, one pass through the video transformer supplies all the features needed by the action expert.
 
@@ -74,6 +74,14 @@ The diagnostic reports masked per-axis and aggregate action accuracy. Use `--str
 | Manuscript result | Ureteroscopy | Esophagoscopy | ERCP | Overall |
 |---|---:|---:|---:|---:|
 | Full EndoWAM | 90.6% | 56.3% | 93.8% | 80.2% |
+
+## Acknowledgements
+
+EndoWAM builds on [DiT4DiT](https://github.com/Mondo-Robotics/DiT4DiT) ([paper](https://arxiv.org/abs/2603.10448)). We also thank the [StarVLA](https://github.com/starVLA/starVLA) community ([paper](https://arxiv.org/abs/2604.05014)) for its modular framework for vision-language-action research.
+
+- [Cosmos-Predict2.5](https://github.com/nvidia-cosmos/cosmos-predict2.5) provides the pretrained video backbone.
+- [ReconVLA](https://github.com/OpenHelix-Team/ReconVLA) ([paper](https://arxiv.org/abs/2508.10333)) inspired our use of region reconstruction for visual grounding. EndoWAM reconstructs target regions in future frames.
+- [LeRobot](https://github.com/huggingface/lerobot) informed our episode format. We also thank the [Isaac GR00T](https://github.com/NVIDIA/Isaac-GR00T) and [RoboCasa](https://github.com/robocasa/robocasa) teams for the robotics tools used in the upstream research code.
 
 ## Citation and license
 

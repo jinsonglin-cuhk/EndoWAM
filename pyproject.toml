@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "EndoWAM"
+version = "0.1.0"
+description = "A Grounded World-Action Model for Generalizable Endoscopic Navigation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file="LICENSE"}
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools]
+packages = ["EndoWAM"]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/*.txt"]
+
+[project.optional-dependencies]
+train = ["deepspeed==0.18.4"]
+test = ["pytest>=8,<10"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["F", "I", "E4", "E7", "E9"]

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the EndoWAM manuscript when using this implementation."
+title: "EndoWAM: A Grounded World-Action Model for Generalizable Endoscopic Navigation"
+type: software
+version: "0.1.0"
+authors:
+  - {given-names: Jinsong, family-names: Lin}
+  - {given-names: Zikang, family-names: Pan}
+  - {given-names: Wanhao, family-names: Liu}
+  - {given-names: Chi Kit, family-names: Ng}
+  - {given-names: Liangjing, family-names: Shao}
+  - {given-names: Zihang, family-names: Yu}
+  - {given-names: Ziyu, family-names: Wang}
+  - {given-names: Yin, family-names: Wang}
+  - {given-names: Jiaxi, family-names: Wang}
+  - {given-names: Jeremy Yuen-Chun, family-names: Teoh}
+  - {given-names: Zhiyong, family-names: Xiong}
+  - {given-names: Huxin, family-names: Gao}
+  - {given-names: Hongliang, family-names: Ren}

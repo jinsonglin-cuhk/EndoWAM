@@ -1,3 +1,3 @@
-from .training.endowam import FULL, Recipe
+from .training.endowam import FULL, PROCEDURE_INSTRUCTIONS, Recipe
 
-__all__ = ["FULL", "Recipe"]
+__all__ = ["FULL", "PROCEDURE_INSTRUCTIONS", "Recipe"]

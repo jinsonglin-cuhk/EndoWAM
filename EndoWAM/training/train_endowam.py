@@ -11,7 +11,7 @@ import torch
 import torch.distributed as dist
 from torch.utils.data import DataLoader, DistributedSampler
 
-from EndoWAM.config import FULL
+from EndoWAM.config import FULL, PROCEDURE_INSTRUCTIONS
 from EndoWAM.dataloader.endomotion import EndoMotion
 from EndoWAM.model import EndoWAM
 from EndoWAM.training.trainer_utils.checkpoint import save
@@ -91,6 +91,7 @@ def main():
             json.dumps(
                 dict(
                     full=asdict(FULL),
+                    procedure_instructions=PROCEDURE_INSTRUCTIONS,
                     smoke=args.smoke,
                     backend=args.backend if distributed else None,
                     seed=args.seed,

@@ -6,6 +6,7 @@ import numpy as np
 import pyarrow as pa
 import pytest
 
+from EndoWAM.config import PROCEDURE_INSTRUCTIONS
 from EndoWAM.dataloader import EndoMotion, endomotion, manifest
 
 CSV = """procedure,episode_index,raw_episode_id,split,frames
@@ -26,11 +27,11 @@ def media(monkeypatch):
     paths = []
 
     def parquet(path, columns):
+        assert set(columns) == {"frame_index", "action"}
         paths.append(path)
         return pa.table(
             {
                 "frame_index": [0, 1],
-                "task_index": [0, 1],
                 "action": [[-1, 0, 1], [0, 0, -1]],
             }
         ).select(columns)
@@ -39,13 +40,8 @@ def media(monkeypatch):
         paths.append(path)
         return [np.zeros((8, 8, 3), dtype=np.uint8)] * len(ids)
 
-    def tasks(path):
-        assert path.name == "tasks.jsonl"
-        return [{"task_index": 0, "task": "Enter"}, {"task_index": 1, "task": "Traverse"}]
-
     monkeypatch.setattr(endomotion.pq, "read_table", parquet)
     monkeypatch.setattr(endomotion, "read_rgb", video)
-    monkeypatch.setattr(endomotion, "rows", tasks)
     monkeypatch.setattr(endomotion, "tracks", lambda *_: pytest.fail("Unexpected OBB read"))
     return paths
 
@@ -57,7 +53,7 @@ def test_public_split(public, media, split, ep):
     sample = ds[1]
     assert set(sample) == {"video", "actions", "instruction", "valid"}
     assert sample["video"].shape[0] == (8 if split == "train" else 1)
-    assert sample["instruction"] == "Traverse"
+    assert sample["instruction"] == PROCEDURE_INSTRUCTIONS["ercp"]
     assert sample["actions"][0].tolist() == [0, 0, -1]
     assert sample["valid"].sum() == 3
     assert [path.stem for path in media] == [f"episode_{ep:06d}"] * 2
@@ -77,11 +73,9 @@ def test_hub_lazy_and_pinned(public, media, monkeypatch):
     try:
         ds = EndoMotion("hf://datasets/" + manifest.PUBLIC_REPO, "test", paper=False)
         assert calls == [("splits.csv", None)]
-        assert ds[0]["instruction"] == "Enter"
-        assert ds[1]["instruction"] == "Traverse"
+        assert ds[0]["instruction"] == ds[1]["instruction"] == PROCEDURE_INSTRUCTIONS["ercp"]
         assert calls[1:] == [
             ("ercp/data/chunk-000/episode_000002.parquet", public.name),
-            ("ercp/meta/tasks.jsonl", public.name),
             ("ercp/videos/chunk-000/observation.images.endoscope/episode_000002.mp4", public.name),
         ]
     finally:
@@ -97,6 +91,7 @@ def test_annotated_eval_never_opens_tracks(tmp_path, media, split):
     meta.mkdir(parents=True)
     (meta / "episodes.jsonl").write_text('{"episode_index":1,"raw_episode_id":111,"length":2}\n')
     sample = EndoMotion(tmp_path, split, paper=False)[0]
+    assert sample["instruction"] == PROCEDURE_INSTRUCTIONS["ercp"]
     assert sample["valid"].sum() == 6
     assert "crops" not in sample and "tracked" not in sample
     assert all(Path("rot000") in path.relative_to(tmp_path / "ercp").parents for path in media)
@@ -109,3 +104,20 @@ def test_public_manifest_checks(public):
         (public / "splits.csv").write_text(CSV + row + "\n")
         with pytest.raises(ValueError, match="[Dd]uplicate"):
             EndoMotion(public, "test", paper=False)
+
+
+def test_procedure_instructions_are_fixed_across_frames(public, media):
+    (public / "splits.csv").write_text(
+        "procedure,episode_index,raw_episode_id,split,frames\n"
+        "ureter,0,1,test,2\nesophagus,0,1,test,2\nercp,0,1,test,2\n"
+    )
+    ds = EndoMotion(public, "test", paper=False)
+    assert set(PROCEDURE_INSTRUCTIONS) == set(manifest.PROCEDURES)
+    for i, expected in enumerate(
+        (
+            "Navigate the ureteroscope through the ureter and locate the target.",
+            "Navigate the endoscope through the esophagus and locate the target.",
+            "Navigate the endoscope toward the target papilla.",
+        )
+    ):
+        assert ds[2 * i]["instruction"] == ds[2 * i + 1]["instruction"] == expected

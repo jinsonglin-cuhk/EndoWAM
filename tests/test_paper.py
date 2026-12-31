@@ -7,7 +7,7 @@ import pytest
 import torch
 from torch import nn
 
-from EndoWAM.config import FULL
+from EndoWAM.config import FULL, PROCEDURE_INSTRUCTIONS
 from EndoWAM.dataloader.endomotion import EndoMotion, indices
 from EndoWAM.dataloader.manifest import partitions
 from EndoWAM.model.modules.action_model.action_expert import ActionExpert, action_loss
@@ -57,9 +57,7 @@ def test_dataset(tmp_path, monkeypatch):
     actions = torch.zeros(24, 3, dtype=torch.long)
     boxes = dict.fromkeys((2, 4, 8, 10, 12, 14, 23), (8, 8, 4, 4, 0))
     frame = np.ones((16, 16, 3), dtype=np.uint8)
-    monkeypatch.setattr(
-        "EndoWAM.dataloader.endomotion.annotations", lambda *_: (actions, ["Navigate"] * 24)
-    )
+    monkeypatch.setattr("EndoWAM.dataloader.endomotion.read_actions", lambda *_: actions)
     monkeypatch.setattr("EndoWAM.dataloader.endomotion.tracks", lambda *_: boxes)
     monkeypatch.setattr(
         "EndoWAM.dataloader.endomotion.read_rgb", lambda path, ids: [frame] * len(ids)
@@ -70,6 +68,11 @@ def test_dataset(tmp_path, monkeypatch):
     assert batch["tracked"].tolist() == [True, True, False, True, True, True, True]
     assert batch["valid"].all()
     assert not batch["crops"][2].any()
+    assert (
+        train[len(train) - 1]["instruction"]
+        == batch["instruction"]
+        == PROCEDURE_INSTRUCTIONS["ercp"]
+    )
     tail = train[23]
     assert tail["valid"].sum() == 3
     assert torch.equal(tail["crops"][0], tail["crops"][-1])

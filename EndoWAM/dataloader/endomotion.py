@@ -10,9 +10,9 @@ import pyarrow.parquet as pq
 import torch
 from torch.utils.data import Dataset
 
-from EndoWAM.config import FULL
+from EndoWAM.config import FULL, PROCEDURE_INSTRUCTIONS
 
-from .manifest import Source, annotated_episodes, original_episodes, rows, split_name
+from .manifest import Source, annotated_episodes, original_episodes, split_name
 
 
 def frame_tensor(rgb, size):
@@ -57,10 +57,10 @@ def read_rgb(path, ids):
 
 
 @lru_cache(maxsize=32)
-def annotations(parquet, task_file, length):
+def read_actions(parquet, length):
     info = pq.read_table(
         parquet,
-        columns=["action", "task_index", "frame_index"],
+        columns=["action", "frame_index"],
     ).to_pydict()
     actions = np.asarray(info["action"])
     if (
@@ -69,8 +69,7 @@ def annotations(parquet, task_file, length):
         or not np.isin(actions, [-1, 0, 1]).all()
     ):
         raise ValueError(f"Bad index or ternary labels in {parquet}")
-    tasks = {r["task_index"]: r["task"] for r in rows(task_file)}
-    return torch.tensor(actions, dtype=torch.long), [tasks[n] for n in info["task_index"]]
+    return torch.tensor(actions, dtype=torch.long)
 
 
 @lru_cache(maxsize=32)
@@ -113,12 +112,12 @@ class EndoMotion(Dataset):
             raise IndexError(index)
         i = bisect_right(self.ends, index)
         base, ep, n = self.episodes[i]
+        procedure = base.parts[0]  # Both <procedure> and <procedure>/rotXXX are root-relative.
         t = index - (self.ends[i - 1] if i else 0)
         chunk = f"chunk-{ep // 1000:03d}"
         name = f"episode_{ep:06d}"
-        actions, instructions = annotations(
+        actions = read_actions(
             self.source.file(base / "data" / chunk / f"{name}.parquet"),
-            self.source.file(base / "meta/tasks.jsonl"),
             n,
         )
         ids = indices(t, n) if self.training else [t]
@@ -127,7 +126,7 @@ class EndoMotion(Dataset):
         steps = t + torch.arange(FULL.horizon)
         sample = {
             "video": torch.stack([frame_tensor(x, FULL.frame_size) for x in frames]),
-            "instruction": instructions[t],
+            "instruction": PROCEDURE_INSTRUCTIONS[procedure],
             "actions": actions[steps.clamp_max(n - 1)],
             "valid": (steps < n)[:, None].expand(-1, 3),
         }

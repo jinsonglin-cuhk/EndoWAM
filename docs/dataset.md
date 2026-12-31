@@ -12,7 +12,7 @@ sample = data[0]
 print(len(data), sample["instruction"], sample["actions"].shape)
 ```
 
-The loader reads `splits.csv` first and downloads each episode's MP4, Parquet and task metadata when accessed. The Hub cache keeps subsequent reads on the same dataset revision. The bare repo ID `BelieverLin22/endowam_pseudo_z60` also works. To use a local copy, keep the downloaded directory structure intact.
+The loader reads `splits.csv` first and downloads each episode's MP4 and Parquet file when accessed. The Hub cache keeps subsequent reads on the same dataset revision. The bare repo ID `BelieverLin22/endowam_pseudo_z60` also works. To use a local copy, keep the downloaded directory structure intact.
 
 ```bash
 hf download BelieverLin22/endowam_pseudo_z60 --repo-type dataset --local-dir data/EndoMotion-public
@@ -20,7 +20,13 @@ hf download BelieverLin22/endowam_pseudo_z60 --repo-type dataset --local-dir dat
 
 Pass `data/EndoMotion-public` to the loader or the evaluation command. No conversion, rotation folders or OBB files are required. The loader accepts `train`, `validation` (alias `val`) and `test`. The release reproduces the paper's split counts, but individual episode assignments may differ. The CSV uses `raw_episode_id` for original recording identity and `episode_index` for local filenames.
 
-Each sample contains `video`, `instruction`, `actions` and `valid`. The training split returns a clip for each anchor. Evaluation reads only the current image and uses the anchor's task instruction, which can change by phase. The paper's closed-loop protocol uses fixed procedure instructions. Neither validation nor test reads target tracks, even in the annotated layout.
+Each sample contains `video`, `instruction`, `actions` and `valid`. The training split returns a clip for each anchor. Evaluation reads only the current image. Neither validation nor test reads target tracks, even in the annotated layout.
+
+## Procedure instructions
+
+Training and offline evaluation use one [fixed instruction per procedure](../EndoWAM/config/training/endowam.py) across all frames, episodes and rotations. The dataset retains its phase annotations for analysis. The loader ignores `task_index` and does not require `meta/tasks.jsonl`.
+
+Appendix A describes fixed instructions during closed-loop evaluation. Applying them to training is a choice for this release. The exact wording used in the original experiments has not been verified. New training runs record the instructions in `recipe.json`.
 
 ## Annotated training directory
 
@@ -46,7 +52,6 @@ data/
 └── ercp/
     └── rot000/
         ├── meta/episodes.jsonl
-        ├── meta/tasks.jsonl
         ├── data/chunk-000/episode_000000.parquet
         ├── videos/chunk-000/observation.images.endoscope/episode_000000.mp4
         └── tracks/episode_000000_tracks.txt
@@ -57,11 +62,10 @@ Repeat the structure for the three procedures. Training reads all eight views fr
 | File | Required content |
 |---|---|
 | episodes.jsonl | One object per view with integer `episode_index`, original `raw_episode_id` and positive frame count `length`. All views of an original must have the same length. |
-| tasks.jsonl | One object per instruction with `task_index` and string `task`. |
-| Parquet | Ordered zero-based `frame_index`, `task_index` and three-component `action` in {-1, 0, 1}. The axes are bending I, bending II and insertion/retraction. |
+| Parquet | Ordered zero-based `frame_index` and three-component `action` in {-1, 0, 1}. The axes are bending I, bending II and insertion/retraction. |
 | MP4 | Constant 30 fps with one image per Parquet row, indexed by source frame. |
 | Tracks (training only) | CSV without header. Each line contains `frame_index,id,cx,cy,width,height,angle_degrees` in native pixels. Angle follows the width axis in image coordinates. Omit frames without a valid track. |
 
-For multiple boxes the reader uses the largest by area. It clips the enclosing rectangle to the frame and resizes the crop to 64 × 64. Empty crops have a false mask. The full RGB observation is resized to 224 × 224. Video and crop offsets clamp to the last source frame. The action window starts at the anchor, with steps past the end masked out. Instructions come from the anchor frame.
+For multiple boxes the reader uses the largest by area. It clips the enclosing rectangle to the frame and resizes the crop to 64 × 64. Empty crops have a false mask. The full RGB observation is resized to 224 × 224. Video and crop offsets clamp to the last source frame. The action window starts at the anchor, with steps past the end masked out.
 
 Each training epoch shuffles frame anchors without replacement and drops incomplete distributed batches. See [the dataset loader](../EndoWAM/dataloader/endomotion.py) for the sampling and validation logic.

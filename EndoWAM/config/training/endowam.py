@@ -2,6 +2,12 @@
 
 from dataclasses import dataclass
 
+PROCEDURE_INSTRUCTIONS = {
+    "ureter": "Navigate the ureteroscope through the ureter and locate the target.",
+    "esophagus": "Navigate the endoscope through the esophagus and locate the target.",
+    "ercp": "Navigate the endoscope toward the target papilla.",
+}
+
 
 @dataclass(frozen=True)
 class Recipe:

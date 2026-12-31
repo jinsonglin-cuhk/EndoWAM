@@ -36,7 +36,7 @@
 
 [Method and training recipe](docs/method.md) · [Dataset format](docs/dataset.md) · [Acknowledgements](#acknowledgements) · [Citation](CITATION.cff) · [Notices](THIRD_PARTY_NOTICES.md)
 
-EndoWAM predicts a 16-step sequence of discrete actions from one RGB image and a language instruction. During training, an auxiliary diffusion transformer learns to reconstruct future target regions. At inference, one pass through the video transformer supplies all the features needed by the action expert.
+EndoWAM predicts endoscope movements from the current image and a language instruction. During training, it learns to reconstruct how the target region will appear in future frames. At inference, the action expert uses the video transformer's features directly, without generating future frames.
 
 ![EndoWAM architecture from Figure 2 of the manuscript](assets/architecture.png)
 
@@ -69,7 +69,7 @@ hf download nvidia/Cosmos-Predict2.5-2B --revision diffusers/base/post-trained -
 
 ## Run the synthetic example
 
-Use an unused output directory for each run. The following commands train for one update on a moving disk, reload the saved adapter without the grounding branch, and print one 16 × 3 prediction. Values are ternary directions in the order bending I, bending II and insertion/retraction.
+Use a new output directory for each run. The commands below train on a synthetic moving disk, reload the saved adapter, predict actions for a sample image and evaluate the model on the validation split.
 
 ```bash
 python -m EndoWAM.train --smoke --backbone "$BASE_VLM" --data data/example --output outputs/example
@@ -81,14 +81,14 @@ python -m EndoWAM.inference --backbone "$BASE_VLM" --checkpoint outputs/example/
 
 ## Train Full EndoWAM
 
-Prepare the [annotated episode tree](docs/dataset.md) and original split manifest. The four-process launcher uses DeepSpeed ZeRO-2 with four anchors per GPU, eight gradient accumulation steps and 100,000 optimizer updates. The default backend is NCCL. Pass `--backend gloo` for a single-node fallback.
+Prepare the [annotated episodes and split manifest](docs/dataset.md). The public EndoMotion dataset contains the original views and action labels. Full training also requires target tracks and rotated views with corresponding labels. See the [training recipe](docs/method.md#training-recipe) for hardware requirements and settings.
 
 ```bash
 python -m pip install 'deepspeed==0.18.4'
 bash scripts/train.sh --backbone "$BASE_VLM" --data data/EndoMotion --output outputs/full
 ```
 
-To exercise one distributed update with the same effective batch of 128, use `--smoke` with the generated fixture.
+To check the distributed setup, run `--smoke` on the synthetic data.
 
 ```bash
 bash scripts/train.sh --smoke --backbone "$BASE_VLM" --data data/example --output outputs/distributed-example

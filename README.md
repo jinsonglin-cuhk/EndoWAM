@@ -109,7 +109,7 @@ The diagnostic reports masked per-axis and aggregate action accuracy. Use `--str
 
 ## Acknowledgements
 
-EndoWAM builds on [DiT4DiT](https://github.com/Mondo-Robotics/DiT4DiT) ([paper](https://arxiv.org/abs/2603.10448)). We also thank the [StarVLA](https://github.com/starVLA/starVLA) community ([paper](https://arxiv.org/abs/2604.05014)) for its modular framework for vision-language-action research.
+We thank the [StarVLA](https://github.com/starVLA/starVLA) community ([paper](https://arxiv.org/abs/2604.05014)) for its modular framework for vision-language-action research.
 
 - [Cosmos-Predict2.5](https://github.com/nvidia-cosmos/cosmos-predict2.5) provides the pretrained video backbone.
 - [ReconVLA](https://github.com/OpenHelix-Team/ReconVLA) ([paper](https://arxiv.org/abs/2508.10333)) inspired our use of region reconstruction for visual grounding. EndoWAM reconstructs target regions in future frames.

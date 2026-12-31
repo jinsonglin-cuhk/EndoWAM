@@ -20,20 +20,6 @@ authors:
 repository-code: "https://github.com/jinsonglin-cuhk/EndoWAM"
 references:
   - type: article
-    title: "DiT4DiT: Jointly Modeling Video Dynamics and Actions for Generalizable Robot Control"
-    authors:
-      - {given-names: Teli, family-names: Ma}
-      - {given-names: Jia, family-names: Zheng}
-      - {given-names: Zifan, family-names: Wang}
-      - {given-names: Chunli, family-names: Jiang}
-      - {given-names: Andy, family-names: Cui}
-      - {given-names: Junwei, family-names: Liang}
-      - {given-names: Shuo, family-names: Yang}
-    year: 2026
-    journal: "arXiv preprint arXiv:2603.10448"
-    url: "https://arxiv.org/abs/2603.10448"
-    repository-code: "https://github.com/Mondo-Robotics/DiT4DiT"
-  - type: article
     title: "StarVLA: A Lego-like Codebase for Vision-Language-Action Model Developing"
     authors:
       - name: StarVLA Community

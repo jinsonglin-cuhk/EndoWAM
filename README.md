@@ -31,7 +31,7 @@
   <a href="https://arxiv.org/abs/2608.01221"><img src="https://img.shields.io/badge/arXiv-EndoWAM-b31b1b" alt="arXiv · EndoWAM"></a>
   <a href="https://jinsonglin-cuhk.github.io/renlab-project-homepages/EndoWAM/"><img src="https://img.shields.io/badge/Project%20Page-EndoWAM-65a30d" alt="Project Page · EndoWAM"></a>
   <a href="https://jinsonglin-cuhk.github.io/renlab-project-homepages/EndoWAM/EndoWAM-paper.pdf"><img src="https://img.shields.io/badge/ICLR%202027-PDF-007ec6" alt="ICLR 2027 · PDF"></a>
-  <a href="https://jinsonglin-cuhk.github.io/renlab-project-homepages/EndoWAM/#dataset"><img src="https://img.shields.io/badge/Dataset-EndoMotion-d4af00" alt="Dataset · EndoMotion"></a>
+  <a href="https://huggingface.co/datasets/BelieverLin22/endowam_pseudo_z60"><img src="https://img.shields.io/badge/Dataset-EndoMotion-d4af00" alt="Dataset · EndoMotion"></a>
 </p>
 
 [Method and training recipe](docs/method.md) · [Dataset format](docs/dataset.md) · [Acknowledgements](#acknowledgements) · [Citation](CITATION.cff) · [Notices](THIRD_PARTY_NOTICES.md)

@@ -1,6 +1,38 @@
-# EndoWAM
+<h1 align="center">EndoWAM: A Grounded World-Action Model<br>for Generalizable Endoscopic Navigation</h1>
 
-**A Grounded World-Action Model for Generalizable Endoscopic Navigation**
+<p align="center">
+  <strong>Jinsong&nbsp;Lin</strong><sup>1*</sup> ·
+  <strong>Zikang&nbsp;Pan</strong><sup>1*</sup> ·
+  <strong>Wanhao&nbsp;Liu</strong><sup>1*</sup> ·
+  <strong>Chi&nbsp;Kit&nbsp;Ng</strong><sup>1*</sup> ·
+  <strong>Liangjing&nbsp;Shao</strong><sup>1,2</sup> ·
+  <strong>Zihang&nbsp;Yu</strong><sup>1</sup> ·
+  <strong>Ziyu&nbsp;Wang</strong><sup>5</sup><br>
+  <strong>Yin&nbsp;Wang</strong><sup>4</sup> ·
+  <strong>Jiaxi&nbsp;Wang</strong><sup>3</sup> ·
+  <strong>Jeremy&nbsp;Yuen-Chun&nbsp;Teoh</strong><sup>1</sup> ·
+  <strong>Zhiyong&nbsp;Xiong</strong><sup>1</sup> ·
+  <strong>Huxin&nbsp;Gao</strong><sup>1</sup> ·
+  <strong>Hongliang&nbsp;Ren</strong><sup>1,2†</sup>
+</p>
+
+<p align="center">
+  <sup>1</sup>&nbsp;CUHK &nbsp;&nbsp;
+  <sup>2</sup>&nbsp;SLAI &nbsp;&nbsp;
+  <sup>3</sup>&nbsp;Durham &nbsp;&nbsp;
+  <sup>4</sup>&nbsp;NYU &nbsp;&nbsp;
+  <sup>5</sup>&nbsp;WFU<br>
+  <sup>*</sup> Equal contribution &nbsp; · &nbsp; <sup>†</sup> Corresponding author
+</p>
+
+<p align="center"><strong>ICLR 2027</strong></p>
+
+<p align="center">
+  <a href="https://arxiv.org/abs/2608.01221"><img src="https://img.shields.io/badge/arXiv-EndoWAM-b31b1b" alt="arXiv · EndoWAM"></a>
+  <a href="https://jinsonglin-cuhk.github.io/renlab-project-homepages/EndoWAM/"><img src="https://img.shields.io/badge/Project%20Page-EndoWAM-65a30d" alt="Project Page · EndoWAM"></a>
+  <a href="https://jinsonglin-cuhk.github.io/renlab-project-homepages/EndoWAM/EndoWAM-paper.pdf"><img src="https://img.shields.io/badge/ICLR%202027-PDF-007ec6" alt="ICLR 2027 · PDF"></a>
+  <a href="https://jinsonglin-cuhk.github.io/renlab-project-homepages/EndoWAM/#dataset"><img src="https://img.shields.io/badge/Dataset-EndoMotion-d4af00" alt="Dataset · EndoMotion"></a>
+</p>
 
 [Method and training recipe](docs/method.md) · [Dataset format](docs/dataset.md) · [Acknowledgements](#acknowledgements) · [Citation](CITATION.cff) · [Notices](THIRD_PARTY_NOTICES.md)
 

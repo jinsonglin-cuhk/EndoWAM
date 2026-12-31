@@ -1,4 +1,4 @@
-"""Full training with DeepSpeed ZeRO-2, or a one-update synthetic check."""
+"""Train Full EndoWAM with DeepSpeed ZeRO-2."""
 
 import argparse
 import json
@@ -37,7 +37,7 @@ def main():
     p.add_argument(
         "--smoke",
         action="store_true",
-        help="One update on a small fixture. Use one GPU or four with ZeRO-2.",
+        help="Run one update on a prepared dataset without enforcing paper split counts.",
     )
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--backend", choices=["nccl", "gloo"], default="nccl")

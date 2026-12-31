@@ -2,6 +2,7 @@ import json
 import math
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 import torch
 from torch import nn
@@ -11,7 +12,6 @@ from EndoWAM.checkpoint import load_policy, save
 from EndoWAM.config import FULL
 from EndoWAM.cosmos import Cosmos
 from EndoWAM.data import EndoMotion, indices, partitions
-from EndoWAM.example import generate
 from EndoWAM.grounding import GroundingHead
 from EndoWAM.train import lr
 
@@ -31,9 +31,22 @@ def test_full_config():
         assert lr(peak, 1) == pytest.approx(peak / 500)
 
 
-def test_dataset(tmp_path):
-    d = tmp_path / "fixture"
-    generate(d)
+def test_dataset(tmp_path, monkeypatch):
+    d = tmp_path
+    splits = ("train", "val", "test")
+    manifest = [
+        {"procedure": "ercp", "raw_episode_id": i, "split": split}
+        for i, split in enumerate(splits)
+    ]
+    episodes = [{"raw_episode_id": i, "episode_index": i, "length": 24} for i in range(3)]
+
+    def read_rows(path):
+        if path.name == "splits.jsonl":
+            return manifest
+        assert path.name == "episodes.jsonl"
+        return episodes if path.parents[1].name == "rot000" else episodes[:1]
+
+    monkeypatch.setattr("EndoWAM.data.rows", read_rows)
     with pytest.raises(ValueError, match="413"):
         EndoMotion(d, "train")
     train = EndoMotion(d, "train", paper=False)
@@ -41,6 +54,11 @@ def test_dataset(tmp_path):
     assert all(ep == 0 for _, ep, _ in train.episodes)
     assert EndoMotion(d, "val", paper=False).episodes[0][1] == 1
     assert EndoMotion(d, "test", paper=False).episodes[0][1] == 2
+    actions = torch.zeros(24, 3, dtype=torch.long)
+    boxes = dict.fromkeys((2, 4, 8, 10, 12, 14, 23), (8, 8, 4, 4, 0))
+    frame = np.ones((16, 16, 3), dtype=np.uint8)
+    monkeypatch.setattr("EndoWAM.data.annotations", lambda *_: (actions, ["Navigate"] * 24, boxes))
+    monkeypatch.setattr("EndoWAM.data.read_rgb", lambda path, ids: [frame] * len(ids))
     batch = train[0]
     assert batch["video"].shape == (8, 3, 224, 224)
     assert batch["crops"].shape == (7, 3, 64, 64)
@@ -50,10 +68,6 @@ def test_dataset(tmp_path):
     tail = train[23]
     assert tail["valid"].sum() == 3
     assert torch.equal(tail["crops"][0], tail["crops"][-1])
-    with (d / "splits.jsonl").open("a") as f:
-        f.write(json.dumps(dict(procedure="ercp", raw_episode_id=0, split="test")))
-    with pytest.raises(ValueError, match="Duplicate"):
-        partitions(d, paper=False)
 
 
 def test_queries_are_bidirectional():

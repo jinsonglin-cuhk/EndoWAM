@@ -12,7 +12,7 @@ Create `splits.jsonl` at the data root. Each line assigns one original episode. 
 {"procedure":"ercp","raw_episode_id":24,"split":"test"}
 ```
 
-Each pair of procedure and original ID must appear exactly once. Full training checks for 151 ureter, 163 esophagus and 201 ERCP episodes with 413/51/51 train/val/test assignments. These counts alone cannot verify the identities of the paper split. The authors' original split file is required for a matched run. The synthetic fixture uses separate IDs and only one procedure.
+Each pair of procedure and original ID must appear exactly once. Full training checks for 151 ureter, 163 esophagus and 201 ERCP episodes with 413/51/51 train/val/test assignments. These counts alone cannot verify the identities of the paper split. The authors' original split file is required for a matched run.
 
 ## Files for each rotation
 
@@ -40,4 +40,4 @@ Repeat the structure for the three procedures. Training reads all eight views fr
 
 For multiple boxes the reader uses the largest by area. It clips the enclosing rectangle to the frame and resizes the crop to 64 × 64. Empty crops have a false mask. The full RGB observation is resized to 224 × 224. Video and crop offsets clamp to the last source frame. The action window starts at the anchor, with steps past the end masked out. Instructions come from the anchor frame.
 
-Each training epoch shuffles frame anchors without replacement and drops incomplete distributed batches. See [the loader](../EndoWAM/data.py) and [the synthetic writer](../EndoWAM/example.py) for executable examples.
+Each training epoch shuffles frame anchors without replacement and drops incomplete distributed batches. See [the dataset loader](../EndoWAM/data.py) for the sampling and validation logic.

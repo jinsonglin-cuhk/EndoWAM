@@ -44,11 +44,11 @@ EndoWAM predicts endoscope movements from the current image and a language instr
 
 ## Release scope
 
-This repository provides a reimplementation of **Full EndoWAM** based on the manuscript, with a synthetic data generator, training code and offline evaluation. EndoMotion recordings, the original split manifest, trained paper weights, detector training, comparison methods and hardware control are outside this release. The synthetic example checks the software pipeline. Its predictions have no clinical use.
+This repository provides a reimplementation of **Full EndoWAM** with training, inference and offline evaluation code. The original experimental split, trained paper weights, detector training, comparison methods and hardware control are outside this release. The model is for research use only.
 
 ## Installation
 
-Use Python 3.10 on Linux with Git, a recent NVIDIA driver and BF16-capable GPUs. The CPU tests and sample generator run without model weights. Run the commands from the repository root in a fresh environment.
+Use Python 3.10 on Linux with Git, a recent NVIDIA driver and BF16-capable GPUs. The CPU tests run without model weights. Run the commands from the repository root in a fresh environment.
 
 ```bash
 python -m venv .venv
@@ -57,7 +57,6 @@ python -m pip install --upgrade pip
 python -m pip install torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cu128
 python -m pip install -e '.[test]'
 python -m pytest -q
-python -m EndoWAM.example data/example
 ```
 
 Obtain access to [Cosmos-Predict2.5-2B](https://huggingface.co/nvidia/Cosmos-Predict2.5-2B) under its model terms. Download the Diffusers base checkpoint once. Use the same directory for training and inference.
@@ -67,18 +66,6 @@ export BASE_VLM="$PWD/checkpoints/Cosmos-Predict2.5-2B"
 hf download nvidia/Cosmos-Predict2.5-2B --revision diffusers/base/post-trained --local-dir "$BASE_VLM"
 ```
 
-## Run the synthetic example
-
-Use a new output directory for each run. The commands below train on a synthetic moving disk, reload the saved adapter, predict actions for a sample image and evaluate the model on the validation split.
-
-```bash
-python -m EndoWAM.train --smoke --backbone "$BASE_VLM" --data data/example --output outputs/example
-python -m EndoWAM.inference --backbone "$BASE_VLM" --checkpoint outputs/example/final.safetensors \
-    --image data/example/sample.png --instruction "Locate the moving disk."
-python -m EndoWAM.inference --backbone "$BASE_VLM" --checkpoint outputs/example/final.safetensors \
-    --fixture --data data/example --split val --limit 2
-```
-
 ## Train Full EndoWAM
 
 Prepare the [annotated episodes and split manifest](docs/dataset.md). The public EndoMotion dataset contains the original views and action labels. Full training also requires target tracks and rotated views with corresponding labels. See the [training recipe](docs/method.md#training-recipe) for hardware requirements and settings.
@@ -86,12 +73,6 @@ Prepare the [annotated episodes and split manifest](docs/dataset.md). The public
 ```bash
 python -m pip install 'deepspeed==0.18.4'
 bash scripts/train.sh --backbone "$BASE_VLM" --data data/EndoMotion --output outputs/full
-```
-
-To check the distributed setup, run `--smoke` on the synthetic data.
-
-```bash
-bash scripts/train.sh --smoke --backbone "$BASE_VLM" --data data/example --output outputs/distributed-example
 ```
 
 ## Evaluate offline

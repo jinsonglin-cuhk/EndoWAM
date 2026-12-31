@@ -27,7 +27,7 @@ def main():
     p.add_argument("--stride", type=int, default=1)
     p.add_argument("--limit", type=int)
     p.add_argument(
-        "--fixture", action="store_true", help="Relax dataset counts for synthetic examples"
+        "--fixture", action="store_true", help="Skip paper split counts for a custom dataset"
     )
     args = p.parse_args()
     if args.image and not args.instruction:

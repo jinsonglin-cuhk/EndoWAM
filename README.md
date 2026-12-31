@@ -42,10 +42,6 @@ EndoWAM predicts endoscope movements from the current image and a language instr
 
 *Figure 2. The shared Video DiT conditions the grounding and action heads. Only the action head is needed at inference.*
 
-## Release scope
-
-This repository provides a reimplementation of **Full EndoWAM** with training, inference and offline evaluation code. The original experimental split, trained paper weights, detector training, comparison methods and hardware control are outside this release. The model is for research use only.
-
 ## Installation
 
 Use Python 3.10 on Linux with Git, a recent NVIDIA driver and BF16-capable GPUs. The CPU tests run without model weights. Run the commands from the repository root in a fresh environment.

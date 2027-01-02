@@ -77,10 +77,6 @@ For a local copy, pass the directory containing `splits.csv` to `--data`. See [d
 
 The diagnostic reports masked per-axis and aggregate action accuracy. Use `--stride` or `--limit` to check a subset. Table 1 of the manuscript reports a different endpoint, navigation success in 96 independent closed-loop phantom trials. Reproducing that endpoint requires the physical evaluation setup.
 
-| Manuscript result | Ureteroscopy | Esophagoscopy | ERCP | Overall |
-|---|---:|---:|---:|---:|
-| Full EndoWAM | 90.6% | 56.3% | 93.8% | 80.2% |
-
 ## Train Full EndoWAM
 
 Prepare the [annotated training directory](docs/dataset.md#annotated-training-directory) and follow the [training recipe](docs/method.md#training-recipe). Full training requires target tracks and rotated views with aligned action labels. The public dataset provides original views and discrete actions only.

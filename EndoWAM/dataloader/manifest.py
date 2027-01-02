@@ -49,6 +49,23 @@ class Source:
             return hub_file(self.repo, relative.as_posix(), self.revision)
         return self.root / relative
 
+    def evaluation_exclusions(self, assignments):
+        """Read explicit exclusions from the same snapshot as the full split manifest."""
+        path = self.file(Path("quality_flags.csv"))
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream)
+            required = {"procedure", "raw_episode_id", "exclude_from_evaluation"}
+            if not required.issubset(reader.fieldnames or ()):
+                raise ValueError("Missing required columns in quality_flags.csv")
+            flags = {}
+            for row in reader:
+                key = row["procedure"], row["raw_episode_id"]
+                value = (row["exclude_from_evaluation"] or "").strip().lower()
+                if key not in assignments or key in flags or value not in {"true", "false"}:
+                    raise ValueError(f"Invalid or duplicate quality flag: {row}")
+                flags[key] = value == "true"
+        return {key for key, exclude in flags.items() if exclude}
+
     def manifest(self, paper):
         if self.original_views:
             with (self.root / "splits.csv").open(encoding="utf-8-sig", newline="") as f:
@@ -84,7 +101,7 @@ def original_episodes(records, split):
             raise ValueError(f"Invalid or duplicate episode index for {proc}: {ep}")
         seen.add((proc, ep))
         if split_name(row["split"]) == split:
-            yield Path(proc), ep, n
+            yield (proc, str(row["raw_episode_id"])), (Path(proc), ep, n)
 
 
 def annotated_episodes(root, assignments, split):
@@ -109,6 +126,6 @@ def annotated_episodes(root, assignments, split):
                 if key in seen or n < 1 or n != lengths.setdefault(key, n):
                     raise ValueError(f"Duplicate or misaligned view for {key}")
                 seen.add(key)
-                yield base, ep, n
+                yield key, (base, ep, n)
             if seen != selected:
                 raise ValueError(f"Missing {split} episodes in {base}")

@@ -10,8 +10,6 @@ from torch.utils.data import DataLoader, Subset
 
 from EndoWAM.config import FULL
 from EndoWAM.dataloader.endomotion import EndoMotion, frame_tensor
-from EndoWAM.model import EndoWAM
-from EndoWAM.training.trainer_utils.checkpoint import load_policy
 
 
 def main():
@@ -27,9 +25,21 @@ def main():
     p.add_argument("--stride", type=int, default=1)
     p.add_argument("--limit", type=int)
     p.add_argument(
+        "--exclude-flagged",
+        action="store_true",
+        help="Skip episodes marked for exclusion in quality_flags.csv during offline evaluation",
+    )
+    p.add_argument(
+        "--exclude-single-frame",
+        action="store_true",
+        help="Skip all one-frame episodes during offline evaluation, even without a flags file",
+    )
+    p.add_argument(
         "--fixture", action="store_true", help="Skip paper split counts for a custom dataset"
     )
     args = p.parse_args()
+    if args.image and (args.exclude_flagged or args.exclude_single_frame):
+        p.error("Episode filters require --data")
     if args.image and not args.instruction:
         p.error("--image requires --instruction")
     if args.stride <= 0 or (args.limit is not None and args.limit <= 0):
@@ -42,9 +52,18 @@ def main():
             p.error("Cannot read input image")
         image = frame_tensor(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), FULL.frame_size)
     else:
-        dataset = EndoMotion(args.data, args.split, paper=not args.fixture)
+        dataset = EndoMotion(
+            args.data,
+            args.split,
+            paper=not args.fixture,
+            exclude_flagged=args.exclude_flagged,
+            exclude_single_frame=args.exclude_single_frame,
+        )
         ids = range(0, len(dataset), args.stride)[: args.limit]
         loader = DataLoader(Subset(dataset, ids), batch_size=1)
+    from EndoWAM.model import EndoWAM
+    from EndoWAM.training.trainer_utils.checkpoint import load_policy
+
     policy = EndoWAM(args.backbone, policy_only=True)
     info = load_policy(policy, args.checkpoint)
     policy.eval().cuda()
@@ -63,6 +82,10 @@ def main():
             result = {
                 "split": args.split,
                 "anchors": len(ids),
+                "eligible_episodes": len(dataset.episodes),
+                "excluded_episodes": dataset.excluded_episodes,
+                "exclude_flagged": args.exclude_flagged,
+                "exclude_single_frame": args.exclude_single_frame,
                 "per_axis_accuracy": (hits / counts).tolist(),
                 "masked_accuracy": (hits.sum() / counts.sum()).item(),
             }

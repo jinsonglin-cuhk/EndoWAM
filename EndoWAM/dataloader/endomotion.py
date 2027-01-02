@@ -90,18 +90,31 @@ def tracks(path, length):
 
 
 class EndoMotion(Dataset):
-    def __init__(self, root, split, *, paper=True):
+    def __init__(
+        self, root, split, *, paper=True, exclude_flagged=False, exclude_single_frame=False
+    ):
         self.source = Source(root)
         split = split_name(split)
         self.training = split == "train"
         self.grounding = self.training and not self.source.original_views
         assignments, records = self.source.manifest(paper)
+        if self.training and (exclude_flagged or exclude_single_frame):
+            raise ValueError("Quality filters apply only to offline evaluation")
+        flagged = self.source.evaluation_exclusions(assignments) if exclude_flagged else set()
         if self.source.original_views:
-            self.episodes = list(original_episodes(records, split))
+            episodes = original_episodes(records, split)
         else:
-            self.episodes = list(annotated_episodes(self.source.root, assignments, split))
+            episodes = annotated_episodes(self.source.root, assignments, split)
+        # Validate the complete manifest and views before building the evaluation index.
+        self.episodes = []
+        self.excluded_episodes = []
+        for key, episode in episodes:
+            if key in flagged or (exclude_single_frame and episode[2] == 1):
+                self.excluded_episodes.append({"procedure": key[0], "raw_episode_id": key[1]})
+            else:
+                self.episodes.append(episode)
         if not self.episodes:
-            raise ValueError(f"No {split} episodes")
+            raise ValueError(f"No {split} episodes remain after selection")
         self.ends = list(accumulate(n for _, _, n in self.episodes))
 
     def __len__(self):

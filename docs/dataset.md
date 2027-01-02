@@ -22,6 +22,27 @@ Pass `data/EndoMotion-public` to the loader or the evaluation command. No conver
 
 Each sample contains `video`, `instruction`, `actions` and `valid`. The training split returns a clip for each anchor. Evaluation reads only the current image. Neither validation nor test reads target tracks, even in the annotated layout.
 
+## Evaluation filters
+
+The public release includes one acquisition artifact. The only frame of `ureter_ep151` displays **No Signal**. The fallback action `[0, 0, -1]` carries no evidence of an observed maneuver. We preserve the original video, labels, IDs and split for the Table 6 counts. For offline metrics we recommend excluding this record.
+
+| Public test selection | Episodes | Frame anchors before subsampling |
+| --- | ---: | ---: |
+| No filter | 51 | 90,049 |
+| `--exclude-flagged` | 50 | 90,048 |
+
+- `--exclude-flagged` reads [quality_flags.csv](https://huggingface.co/datasets/BelieverLin22/endowam_pseudo_z60/blob/main/quality_flags.csv) from the same Hub revision as the manifest or from the local data root. The file is required only for this option. Place it beside `splits.csv` or `splits.jsonl`. The loader matches `(procedure, raw_episode_id)` and excludes rows marked `exclude_from_evaluation=true`. It uses the active manifest for split membership, so a change of local file index does not change the recording identity.
+- `--exclude-single-frame` skips every one-frame recording, including unflagged ones. This is an alternative for older local copies without a flags file. Combining both options excludes the union once.
+
+Both options are off by default and apply only to offline evaluation. The loader validates the original split counts before filtering. It applies `--stride` and `--limit` to the remaining anchors. The JSON report includes the selected flags, excluded recording IDs and eligible episode count before subsampling. No training or closed-loop metric changes are implied.
+
+```python
+from EndoWAM.dataloader import EndoMotion
+
+test = EndoMotion("hf://datasets/BelieverLin22/endowam_pseudo_z60", "test", exclude_flagged=True)
+print(len(test.episodes), len(test), test.excluded_episodes)
+```
+
 ## Procedure instructions
 
 Training and offline evaluation use one [fixed instruction per procedure](../EndoWAM/config/training/endowam.py) across all frames, episodes and rotations. The dataset retains its phase annotations for analysis. The loader ignores `task_index` and does not require `meta/tasks.jsonl`.

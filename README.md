@@ -68,8 +68,10 @@ Use a trained EndoWAM adapter and the same Cosmos checkpoint used for training. 
 
 ```bash
 python -m deployment.inference --backbone "$BASE_VLM" --checkpoint outputs/full/final.safetensors \
-    --data hf://datasets/BelieverLin22/endowam_pseudo_z60 --split test
+    --data hf://datasets/BelieverLin22/endowam_pseudo_z60 --split test --exclude-flagged
 ```
+
+The example excludes the single **No Signal** recording in the public test split using [quality_flags.csv](https://huggingface.co/datasets/BelieverLin22/endowam_pseudo_z60/blob/main/quality_flags.csv). It evaluates 50 episodes and 90,048 frame anchors. Omit `--exclude-flagged` to reproduce the unfiltered release counts. See [evaluation filters](docs/dataset.md#evaluation-filters) for details.
 
 For a local copy, pass the directory containing `splits.csv` to `--data`. See [dataset access and splits](docs/dataset.md) for a CPU-only loader example and the distinction between the public and experimental splits.
 
